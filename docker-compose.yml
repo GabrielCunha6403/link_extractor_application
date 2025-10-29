@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:latest
+    container_name: redis
+    ports:
+      - "6379:6379"
+
+  extractor-python:
+    image: kennethreitz/httpbin
+    container_name: extractor-python
+    ports:
+      - "5000:80"
+    environment:
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
+
+  extractor-ruby:
+    image: kennethreitz/httpbin
+    container_name: extractor-ruby
+    ports:
+      - "5001:80"
+    environment:
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
+
+  locust:
+    build: ./locust
+    container_name: locust
+    ports:
+      - "8089:8089"
+    environment:
+      - TARGET_URL=http://extractor-python
+    depends_on:
+      - extractor-python
+      - extractor-ruby
